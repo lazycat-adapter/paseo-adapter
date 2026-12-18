@@ -6,7 +6,7 @@ source:
     revision: eed4cb7b0d5343afc1d6ece1a7b78b4a1cf60510
     tag: v0.21.6
 fingerprint: sha256:0310372b208733244a79391489ce91b21b0b48ca27595e4bd939f87a4af20c75
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ghcr.io/getpaseo/paseo:0.21.6@sha256:c42dc1e60395140351fb2ad2761529cc8131ee2b37e75de8aacb6d4ee6e149d3
@@ -47,3 +47,15 @@ application:
         - Fixed evicted desktop and web workspaces staying retained in memory after hovering sidebar rows ([#13412](https://github.com/getpaseo/paseo/pull/13412))
         - Fixed Paseo Desktop logging `MaxListenersExceededWarning` for browser new-tab requests when switching across more than ten retained workspaces ([#13499](https://github.com/getpaseo/paseo/pull/13499) by @feltrindavide)
 packaged_at: 2026-12-18T08:41:29.014157661Z
+reviews:
+    - source:
+        kind: git
+        version: 0.21.6
+        ref: refs/tags/v0.21.6
+        revision: eed4cb7b0d5343afc1d6ece1a7b78b4a1cf60510
+        tag: v0.21.6
+      fingerprint: sha256:0310372b208733244a79391489ce91b21b0b48ca27595e4bd939f87a4af20c75
+      application_version: 0.21.7
+      lpk_sha256: 4992cab869adfb01db6a35370ce112300d3a1319815233e0eb314e376109fe48
+      status: approved
+      submitted_at: 2026-12-18T08:41:42.364228129Z
