@@ -1,0 +1,261 @@
+application:
+    background_task: false
+    health_check:
+        start_period: 120s
+        test_url: http://web:6767/api/health
+    injects:
+        - auth_required: true
+          do:
+            - src: |
+                const bridgePrefix = "/__lazycat_file_bridge";
+                const requestHost = String(ctx.request.host || "")
+                  .split(":")[0]
+                  .toLowerCase();
+                const firstDot = requestHost.indexOf(".");
+                const method = String(ctx.request.method || "").toUpperCase();
+
+                if (
+                  firstDot <= 0 ||
+                  !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.){2,}heiyu\.space$/.test(requestHost) ||
+                  !["GET", "HEAD", "PUT"].includes(method)
+                ) {
+                  ctx.response.send(
+                    ["GET", "HEAD", "PUT"].includes(method) ? 400 : 405,
+                    "Invalid LazyCat file bridge request",
+                  );
+                  return;
+                }
+
+                const boxDomain = requestHost.slice(firstDot + 1);
+                const fileOrigin = "https://file." + boxDomain;
+                // Restrict the derived target even when a proxy passes an encoded path.
+                const requestPath = String(ctx.request.path || "");
+                const suffix = requestPath.slice(bridgePrefix.length);
+                if (!requestPath.startsWith(bridgePrefix + "/") || suffix.includes("//")) {
+                  ctx.response.send(400, "Invalid file path");
+                  return;
+                }
+                for (const part of suffix.split("/")) {
+                  let decoded;
+                  try { decoded = decodeURIComponent(part); }
+                  catch { ctx.response.send(400, "Invalid file path"); return; }
+                  if (decoded === "." || decoded === ".." || /[\/\\?#\x00-\x1f\x7f]|%[0-9a-f]{2}/i.test(decoded)) {
+                    ctx.response.send(400, "Invalid file path");
+                    return;
+                  }
+                }
+                const targetPath = "/files/home" + suffix;
+
+                ctx.headers.del("Origin");
+                ctx.headers.del("Referer");
+                ctx.proxy.to(fileOrigin, {
+                  path: targetPath,
+                  query: ctx.request.raw_query,
+                  use_target_host: true,
+                  timeout_ms: 120000,
+                  on_fail: "error",
+                });
+          id: lazycat-file-bridge
+          "on": request
+          when:
+            - /__lazycat_file_bridge/*
+        - auth_required: true
+          do:
+            - src: |
+                const __lzcChooserCspRelax = true;
+                const cspHeader =
+                  ctx.headers.get("Content-Security-Policy") ||
+                  ctx.headers.get("content-security-policy");
+                if (!cspHeader) {
+                  return;
+                }
+
+                const requestHost = String(ctx.request?.host || "")
+                  .split(":")[0]
+                  .toLowerCase();
+                const firstDot = requestHost.indexOf(".");
+                if (
+                  firstDot <= 0 ||
+                  !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.){2,}heiyu\.space$/.test(requestHost)
+                ) {
+                  return;
+                }
+
+                const fileOrigin = "https://file." + requestHost.slice(firstDot + 1);
+                const rawDirectives = String(cspHeader)
+                  .split(";")
+                  .map((part) => part.trim())
+                  .filter(Boolean);
+                if (rawDirectives.length === 0) {
+                  return;
+                }
+
+                const appendSource = (tokens, origin) => {
+                  const lowerTokens = tokens.map((t) => t.toLowerCase());
+                  if (lowerTokens.includes("*") || lowerTokens.includes(origin)) {
+                    return { tokens, changed: false };
+                  }
+                  const next = tokens.filter((t) => t.toLowerCase() !== "'none'");
+                  next.push(origin);
+                  return { tokens: next, changed: true };
+                };
+
+                let hasFrameSrc = false;
+                let hasChildSrc = false;
+                let defaultSrcTokens = null;
+                let changed = false;
+
+                const nextDirectives = rawDirectives.map((dir) => {
+                  const parts = dir.split(/\s+/).filter(Boolean);
+                  const name = (parts[0] || "").toLowerCase();
+                  const vals = parts.slice(1);
+                  if (name === "frame-src") {
+                    hasFrameSrc = true;
+                    const res = appendSource(vals, fileOrigin);
+                    if (res.changed) {
+                      changed = true;
+                      return "frame-src " + res.tokens.join(" ");
+                    }
+                    return dir;
+                  }
+                  if (name === "child-src") {
+                    hasChildSrc = true;
+                    const res = appendSource(vals, fileOrigin);
+                    if (res.changed) {
+                      changed = true;
+                      return "child-src " + res.tokens.join(" ");
+                    }
+                    return dir;
+                  }
+                  if (name === "default-src") {
+                    defaultSrcTokens = vals;
+                  }
+                  return dir;
+                });
+
+                if (!hasFrameSrc && !hasChildSrc && defaultSrcTokens !== null) {
+                  const res = appendSource(defaultSrcTokens, fileOrigin);
+                  if (res.changed) {
+                    nextDirectives.push("frame-src " + res.tokens.join(" "));
+                    changed = true;
+                  }
+                }
+
+                if (changed) {
+                  ctx.headers.set("Content-Security-Policy", nextDirectives.join("; "));
+                }
+          id: open-save-chooser-csp-relax
+          "on": response
+          when:
+            - /*
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          id: open-save-chooser
+          "on": browser
+          when:
+            - /*
+        - auth_required: true
+          do:
+            - src: |
+                (() => {
+                  if (typeof window === "undefined" || typeof document === "undefined") return;
+                  if (window.__lzcChooserModalIsolation) return;
+                  window.__lzcChooserModalIsolation = true;
+
+                  const isChooserHost = (node) =>
+                    Boolean(
+                      node &&
+                      node.nodeType === 1 &&
+                      node.style?.zIndex === "2147483647" &&
+                      node.shadowRoot?.querySelector(".overlay > .dialog[role='dialog'][aria-modal='true'] > .picker"),
+                    );
+
+                  const isFromChooser = (node) =>
+                    isChooserHost(node) ||
+                    Boolean(node && typeof node.getRootNode === "function" && isChooserHost(node.getRootNode()?.host));
+
+                  const getOpenChooserHost = () => {
+                    const children = document.documentElement?.children;
+                    if (!children) return null;
+                    for (let i = children.length - 1; i >= 0; i -= 1) {
+                      if (isChooserHost(children[i])) return children[i];
+                    }
+                    return null;
+                  };
+
+                  const root = document.documentElement;
+                  if (root) {
+                    for (const type of [
+                      "pointerdown",
+                      "pointerup",
+                      "mousedown",
+                      "mouseup",
+                      "touchstart",
+                      "touchend",
+                      "click",
+                      "focusin",
+                      "focusout",
+                      "contextmenu",
+                    ]) {
+                      root.addEventListener(type, (event) => {
+                        if (isFromChooser(event.target)) {
+                          event.stopPropagation();
+                        }
+                      });
+                    }
+                  }
+
+                  window.addEventListener(
+                    "focusout",
+                    (event) => {
+                      if (isFromChooser(event.relatedTarget) || isFromChooser(event.target)) {
+                        event.stopImmediatePropagation();
+                      }
+                    },
+                    true,
+                  );
+
+                  window.addEventListener(
+                    "keydown",
+                    (event) => {
+                      if (event.key !== "Escape") return;
+                      const host = getOpenChooserHost();
+                      if (!host) return;
+                      event.preventDefault();
+                      event.stopImmediatePropagation();
+                      host.shadowRoot?.querySelector(".close")?.click();
+                    },
+                    true,
+                  );
+                })();
+          id: open-save-chooser-modal-guard
+          "on": browser
+          when:
+            - /*
+    subdomain: paseo-relay
+    upstreams:
+        - backend: http://web:6767
+          disable_trim_location: true
+          location: /
+          use_backend_host: false
+services:
+    web:
+        binds:
+            - /lzcapp/var/home:/home/paseo
+            - /lzcapp/var/workspace:/workspace
+        environment:
+            - PASEO_APP_BASE_URL=https://{{ .S.AppDomain }}
+            - PASEO_CORS_ORIGINS=https://{{ .S.AppDomain }}
+            - PASEO_HOSTNAMES={{ .S.AppDomain }},web
+            - PASEO_LISTEN=0.0.0.0:6767
+            - PASEO_TRUSTED_PROXIES=true
+            - PASEO_WEB_UI_ENABLED=true
+            - TZ=Asia/Shanghai
+        image: ghcr.io/getpaseo/paseo@sha256:a2cf4bfc3613555839dba824d095ad8d2268145c61ddd4607e8948383763bb79
+        setup_script: |-
+            mkdir -p /home/paseo/.paseo /workspace
+            [ "$(stat -c %u /home/paseo 2>/dev/null)" = "0" ] && chown 1000:1000 /home/paseo || true
+            [ "$(stat -c %u /workspace 2>/dev/null)" = "0" ] && chown 1000:1000 /workspace || true
+        user: "0:0"
+usage: 打开应用即可自动连接 Paseo 浏览器工作台。Paseo 状态与 Agent 凭据保存在 /lzcapp/var/home，代码工作区保存在 /lzcapp/var/workspace。官方基础镜像默认未预装 Claude Code、Codex、OpenCode 等第三方 Agent CLI，可按需在容器或工作区中安装或挂载使用。

@@ -1,0 +1,90 @@
+name: Build LPK for Cloner
+run-name: Cloner build ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Unique Cloner request identifier
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: cloner-build-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: go install github.com/google/go-containerregistry/cmd/crane@v0.20.6
+      - name: Validate Cloner request
+        env:
+          CLONER_REQUEST_ID: ${{ inputs.request_id }}
+        run: python3 -c 'import os,re; assert re.fullmatch(r"cloner-[A-Za-z0-9_-]{1,100}", os.environ["CLONER_REQUEST_ID"])'
+      - name: Select build-only strategy in the working copy
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          config = Path('lazycat-action.yml').read_text()
+          updated = re.sub(r'(?m)^(\s*strategy:\s*)publish(\s*)$', r'\1pull\2', config)
+          Path('cloner-action.yml').write_text(updated)
+          PY
+      - name: Build candidate without submitting review
+        id: candidate
+        uses: lazycat-adapter/lazycat-action@v1
+        env:
+          LZC_API_HOST: ${{ secrets.LZC_API_HOST }}
+          LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          config: cloner-action.yml
+          operation: check
+          force-rebuild: true
+      - name: Prepare verified candidate manifest
+        env:
+          CLONER_REQUEST_ID: ${{ inputs.request_id }}
+          CANDIDATE_LPK: ${{ steps.candidate.outputs.lpk-path }}
+          CANDIDATE_SHA256: ${{ steps.candidate.outputs.sha256 }}
+          CANDIDATE_PACKAGE: ${{ steps.candidate.outputs.package-id }}
+          CANDIDATE_VERSION: ${{ steps.candidate.outputs.version }}
+          CANDIDATE_SOURCE: ${{ steps.candidate.outputs.source-result }}
+          CANDIDATE_IMAGES: ${{ steps.candidate.outputs.image-results }}
+          CANDIDATE_FINGERPRINT: ${{ steps.candidate.outputs.fingerprint }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, shutil
+          e = os.environ
+          src = pathlib.Path(e['CANDIDATE_LPK'])
+          digest = hashlib.sha256(src.read_bytes()).hexdigest()
+          assert digest == e['CANDIDATE_SHA256']
+          pkg_match = re.search(r'(?m)^package:\s*["\']?([^\s"\']+)["\']?\s*$', pathlib.Path('package.yml').read_text())
+          assert pkg_match and e['CANDIDATE_PACKAGE'] == pkg_match.group(1)
+          source = json.loads(e['CANDIDATE_SOURCE'])
+          revision = source.get('revision', '')
+          assert re.fullmatch(r'[0-9a-f]{40}', revision)
+          out = pathlib.Path('cloner-output')
+          out.mkdir()
+          shutil.copyfile(src, out / 'application.lpk')
+          manifest = dict(request_id=e['CLONER_REQUEST_ID'], run_id=int(e['GITHUB_RUN_ID']),
+              repository=e['GITHUB_REPOSITORY'], repository_commit=e['GITHUB_SHA'],
+              package_id=e['CANDIDATE_PACKAGE'], version=e['CANDIDATE_VERSION'],
+              sha256=digest, source_commit=revision, source_version=source.get('version', ''),
+              images=json.loads(e['CANDIDATE_IMAGES']), fingerprint=e['CANDIDATE_FINGERPRINT'])
+          (out / 'build.json').write_text(json.dumps(manifest, indent=2) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.request_id }}
+          path: cloner-output/*
+          if-no-files-found: error
+          retention-days: 7
