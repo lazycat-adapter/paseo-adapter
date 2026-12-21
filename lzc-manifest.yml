@@ -252,8 +252,8 @@ services:
       - PASEO_TRUSTED_PROXIES=true
       - PASEO_WEB_UI_ENABLED=true
       - TZ=Asia/Shanghai
-    # upstream: ghcr.io/getpaseo/paseo:0.22.1@sha256:a1074b0c7b86b92c8dca921de7f0197dc640da79c9757f47d59ea5e9bf8f842a
-    image: registry.lazycat.cloud/peter/getpaseo/paseo:e9f4be05ba43b37a
+    # upstream: ghcr.io/getpaseo/paseo:0.22.2@sha256:1ec4f3ec9e7750f4cffad324a92525f20970d50491285e0b203a25d6c94e6e9d
+    image: registry.lazycat.cloud/peter/getpaseo/paseo:c2065b2ad6e1e770
     setup_script: |-
       mkdir -p /home/paseo/.paseo /workspace
       [ "$(stat -c %u /home/paseo 2>/dev/null)" = "0" ] && chown 1000:1000 /home/paseo || true
