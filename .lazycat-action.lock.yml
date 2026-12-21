@@ -7,7 +7,7 @@ source:
     tag: v0.22.2
     application_version: 1.22.2
 fingerprint: sha256:2e11b19336dda5dfb7db3c6be663c1f33adf588cf10174805b764fda0b570e45
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ghcr.io/getpaseo/paseo:0.22.2@sha256:1ec4f3ec9e7750f4cffad324a92525f20970d50491285e0b203a25d6c94e6e9d
@@ -111,3 +111,18 @@ reviews:
       created_at: 2026-12-21T02:36:49.632Z
       submitted_at: 2026-12-21T02:36:49.819263874Z
       checked_at: 2026-12-21T02:36:49.819264785Z
+    - id: 25846
+      source:
+        kind: git
+        version: 0.22.2
+        ref: refs/tags/v0.22.2
+        revision: 9e2f43e3f0a61fbfe9745934d6b805b0875ccd9b
+        tag: v0.22.2
+        application_version: 1.22.2
+      fingerprint: sha256:2e11b19336dda5dfb7db3c6be663c1f33adf588cf10174805b764fda0b570e45
+      application_version: 1.22.2
+      lpk_sha256: 344c2e46c53d4371b0b43b9b088398aa1871bdb20169c083225dfeaecf6149dc
+      status: waiting
+      created_at: 2026-12-21T10:48:37.949Z
+      submitted_at: 2026-12-21T10:48:38.27221204Z
+      checked_at: 2026-12-21T10:48:38.272212811Z
