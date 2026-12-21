@@ -7,7 +7,7 @@ source:
     tag: v0.22.1
     application_version: 1.22.1
 fingerprint: sha256:6b4e5d00b721536f0e39041939040e77a38f028f95500c09aedcbf8a3072051f
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ghcr.io/getpaseo/paseo:0.22.1@sha256:a1074b0c7b86b92c8dca921de7f0197dc640da79c9757f47d59ea5e9bf8f842a
@@ -30,3 +30,19 @@ application:
         - Fixed chats jumping to an older turn before showing the latest messages when switching to a cached chat that is more than one page behind ([#14005](https://github.com/getpaseo/paseo/pull/14005))
         - Fixed `Cannot find module 'zod-aot'` type errors when type-checking plugins that use `@getpaseo/plugin` or `@getpaseo/protocol` 0.22.0 ([#14061](https://github.com/getpaseo/paseo/pull/14061))
 packaged_at: 2026-12-21T02:36:31.281208531Z
+reviews:
+    - id: 25806
+      source:
+        kind: git
+        version: 0.22.1
+        ref: refs/tags/v0.22.1
+        revision: 81466668f3492d29ab4586eb1f91632fa9b889f5
+        tag: v0.22.1
+        application_version: 1.22.1
+      fingerprint: sha256:6b4e5d00b721536f0e39041939040e77a38f028f95500c09aedcbf8a3072051f
+      application_version: 1.22.1
+      lpk_sha256: e6c5f1a10a8ddf4b735bb55800d0fec6310a9d48c8d37a6746af562263f9e96e
+      status: waiting
+      created_at: 2026-12-21T02:36:49.632Z
+      submitted_at: 2026-12-21T02:36:49.819263874Z
+      checked_at: 2026-12-21T02:36:49.819264785Z
