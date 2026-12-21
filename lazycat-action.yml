@@ -23,6 +23,7 @@ source:
     select:
         channel: stable
         exclude_regex: (?i)(alpha|beta|rc|dev|preview|canary|nightly)
+        major_offset: 1
         strategy: semver-tag
         tag_regex: ^v?[0-9]+[.][0-9]+[.][0-9]+$
     url: https://github.com/getpaseo/paseo

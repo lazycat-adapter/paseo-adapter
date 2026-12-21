@@ -12,4 +12,4 @@ locales:
 min_os_version: 1.5.0
 name: Paseo 工作台
 package: cloud.lazycat.app.paseo-relay
-version: 0.21.7
+version: 1.0.0
