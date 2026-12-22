@@ -1,16 +1,22 @@
 build:
     prepare:
-        mode: images
+        command: |-
+            set -eu
+            if [ -d image ]; then rm -rf "$LAZYCAT_SOURCE_DIR/.cloner-image" && mkdir -p "$LAZYCAT_SOURCE_DIR/.cloner-image" && cp -R image/. "$LAZYCAT_SOURCE_DIR/.cloner-image/"; fi
+            docker buildx build --platform "$LAZYCAT_TARGET_PLATFORM" --provenance=false --sbom=false --label "org.opencontainers.image.revision=${LAZYCAT_SOURCE_REVISION}" --label "org.opencontainers.image.source=https://github.com/lazycat-adapter/paseo-adapter" --tag "$LAZYCAT_OUTPUT_IMAGE" --push -f "$LAZYCAT_SOURCE_DIR/.cloner-image/Dockerfile" "$LAZYCAT_SOURCE_DIR"
+        mode: command
+        output_image: ghcr.io/lazycat-adapter/paseo-adapter:{version}-{fingerprint}
     run_buildscript: false
+    toolchains:
+        - kind: docker
 changelog:
     git_url: https://github.com/getpaseo/paseo
     mode: github-release
 images:
     - delivery:
         mode: lazycat
-      id: web
-      service: web
-      source: ghcr.io/getpaseo/paseo:{source_version}
+      id: relay
+      service: relay
       target: service
 project:
     build_config: lzc-build.yml
@@ -34,7 +40,7 @@ stores:
         changelog_locales:
             - en
         continue_if_newer_version: true
-        create_if_missing: true
+        create_if_missing: false
         enabled: true
         retry:
             enabled: true

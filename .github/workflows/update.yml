@@ -10,6 +10,7 @@ on:
       - lzc-deploy-params.yml
       - package.yml
       - icon.png
+      - content/**
       - image/**
       - scripts/**
       - tests/**
@@ -32,6 +33,7 @@ on:
         default: false
 permissions:
   contents: write
+  packages: write
   pull-requests: write
 concurrency:
   group: lazycat-adapter-${{ github.repository }}-${{ github.ref }}
@@ -43,6 +45,8 @@ jobs:
     with:
       config: lazycat-action.yml
       operation: auto
+      toolchains: docker
+      login-ghcr: true
       runner: ubuntu-24.04
       dry-run: ${{ github.event_name == 'push' || (github.event_name == 'schedule' && vars.LAZYCAT_AUTO_PUBLISH == 'false') || (github.event_name == 'workflow_dispatch' && inputs.dry-run) }}
       retry-rejected: ${{ github.event_name == 'workflow_dispatch' && inputs.retry-rejected || false }}

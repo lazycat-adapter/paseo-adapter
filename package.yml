@@ -1,15 +1,18 @@
-author: getpaseo
-description: 自托管的编码 Agent 浏览器工作台。
-homepage: https://github.com/getpaseo/paseo
-license: Apache-2.0
-locales:
-  en-US:
-    description: Self-hosted browser workbench for coding agents.
-    name: Paseo
-  zh-CN:
-    description: 自托管的编码 Agent 浏览器工作台。
-    name: Paseo 工作台
-min_os_version: 1.5.0
-name: Paseo 工作台
 package: cloud.lazycat.app.paseo-relay
 version: 1.22.2
+name: Paseo Relay
+description: 懒猫微服专用 Paseo WebSocket 中继服务器
+author: getpaseo
+homepage: https://github.com/getpaseo/paseo
+license: https://github.com/getpaseo/paseo/blob/main/LICENSE
+min_os_version: 1.5.0
+permissions:
+  required:
+    - net.internet
+locales:
+  en-US:
+    name: Paseo Relay
+    description: Self-hosted Paseo WebSocket relay server
+  zh-CN:
+    name: Paseo Relay
+    description: 懒猫微服专用 Paseo WebSocket 中继服务器
