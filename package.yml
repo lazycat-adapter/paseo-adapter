@@ -1,5 +1,5 @@
 package: cloud.lazycat.app.paseo-relay
-version: 1.22.2
+version: 1.22.3
 name: Paseo Relay
 description: 懒猫微服专用 Paseo WebSocket 中继服务器
 author: getpaseo

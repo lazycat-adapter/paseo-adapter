@@ -14,16 +14,15 @@ application:
     - location: /health
       backend: http://relay:8080
       disable_trim_location: true
-
 services:
   relay:
-    image: registry.lazycat.cloud/placeholder/paseo-relay:latest
+    # upstream: ghcr.io/lazycat-adapter/paseo-adapter:1.22.3-74ada6aaa764@sha256:19b59b27636d972ccd538ba63c2cbba925bedaa3fffe0d046d6723281e4f7fed
+    image: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:c2d8077792321b1f
     environment:
       - DATABASE_URL=postgres://relay:{{ stable_secret "root_password" }}@postgres:5432/relay
       - PORT=8080
     depends_on:
       - postgres
-
   postgres:
     image: registry.lazycat.cloud/colm_dev/pgvector/pgvector:ae047b0262451609
     environment:
