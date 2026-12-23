@@ -6,7 +6,7 @@ source:
     revision: c0accf5796c054f3c5a7efb20db2e85ea9af049e
     tag: v0.22.4
 fingerprint: sha256:a3d9e9bbdf84c98f3cff338649f2006c958c14940a239c5e8e538899b9f57bd2
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.22.4-a3d9e9bbdf84@sha256:e12a79d43dc58cf90bb1cbd01162dd40baf7c62f739c55f264710a5dab78aade
@@ -69,3 +69,18 @@ application:
         - Fixed local `paseo schedule create` and `update` storing relative `--cwd` paths without resolving them from the caller's working directory ([#13987](https://github.com/getpaseo/paseo/pull/13987) by @KiritoXDone)
         - Fixed local `paseo terminal create` and `ls` rejecting relative `--cwd` paths instead of resolving them from the caller's working directory ([#14096](https://github.com/getpaseo/paseo/pull/14096) by @KiritoXDone)
 packaged_at: 2026-12-23T02:25:30.281165459Z
+reviews:
+    - id: 25979
+      source:
+        kind: git
+        version: 0.22.4
+        ref: refs/tags/v0.22.4
+        revision: c0accf5796c054f3c5a7efb20db2e85ea9af049e
+        tag: v0.22.4
+      fingerprint: sha256:a3d9e9bbdf84c98f3cff338649f2006c958c14940a239c5e8e538899b9f57bd2
+      application_version: 0.22.4
+      lpk_sha256: 5aa7fda5f59785e3d8ed8d8344c9d55ee91b6e7616bc170e12cf758e8945b7b2
+      status: waiting
+      created_at: 2026-12-23T02:25:59.934Z
+      submitted_at: 2026-12-23T02:26:00.080486006Z
+      checked_at: 2026-12-23T02:26:00.080486623Z
