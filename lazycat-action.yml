@@ -1,5 +1,6 @@
 build:
     prepare:
+        context: image
         command: |-
             set -eu
             if [ -d image ]; then rm -rf "$LAZYCAT_SOURCE_DIR/.cloner-image" && mkdir -p "$LAZYCAT_SOURCE_DIR/.cloner-image" && cp -R image/. "$LAZYCAT_SOURCE_DIR/.cloner-image/"; fi
