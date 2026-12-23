@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paseo 自托管中继服务</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0d0f12;
+      color: #e6e8ec;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    main {
+      max-width: 720px;
+      width: 100%;
+    }
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 0.875rem;
+      color: #8c95a4;
+      margin-top: 0.35rem;
+    }
+    .workbench-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .workbench-btn:hover { background: #1d4ed8; }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: #a3abb8;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #13261d;
+      color: #4ade80;
+      border: 1px solid #1f4d35;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .card {
+      background: #151921;
+      border: 1px solid #262c38;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7d8798;
+      margin-bottom: 0.65rem;
+      font-weight: 600;
+    }
+    .endpoint-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .endpoint-code {
+      flex: 1 1 260px;
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+      background: #0d0f12;
+      border: 1px solid #2c3442;
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      color: #f1f5f9;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      background: #1f2633;
+      border: 1px solid #353f52;
+      color: #dce1ea;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { background: #293244; border-color: #4f5d78; }
+    .hint {
+      font-size: 0.8125rem;
+      color: #8c95a4;
+      margin-top: 0.75rem;
+      line-height: 1.6;
+    }
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    pre {
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      background: #0d0f12;
+      border: 1px solid #2c3442;
+      border-radius: 8px;
+      padding: 0.85rem;
+      color: #dbe4f3;
+      overflow-x: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    details {
+      margin-top: 0.75rem;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 0.8125rem;
+      color: #8c95a4;
+      user-select: none;
+    }
+    summary:hover { color: #d1d5db; }
+    details pre { margin-top: 0.5rem; }
+    footer {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #647084;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="header">
+      <div>
+        <h1>Paseo 自托管中继服务</h1>
+        <p class="subtitle">为懒猫内置工作台与外部电脑 Paseo CLI 提供低延迟端到端加密中继</p>
+      </div>
+      <a class="workbench-btn" href="/">打开 Paseo 工作台</a>
+    </div>
+
+    <div class="status-bar">
+      <span class="badge"><span class="dot"></span><span id="status-text">中继服务运行中</span></span>
+      <span id="stats-text">正在读取连接统计...</span>
+      <span id="version-text"></span>
+    </div>
+
+    <div class="card">
+      <div class="label">Relay Endpoint（中继地址）</div>
+      <div class="endpoint-row">
+        <code class="endpoint-code" id="ep">:443</code>
+        <button class="copy-btn" id="ep-btn" type="button">复制地址</button>
+      </div>
+      <p class="hint">
+        当前懒猫微服内置的 Paseo 工作台已默认启用此中继，扫码配对手机或桌面端时会自动走本机中继。
+        你也可以在外部电脑上配置同一地址，替代较慢的官方海外中继。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="cmd-header">
+        <div class="label" style="margin-bottom: 0;">外部电脑一键配置（新版 @getpaseo/cli）</div>
+        <button class="copy-btn" id="cmd-btn" type="button">复制命令</button>
+      </div>
+      <pre id="cli-cmds"></pre>
+      <details>
+        <summary>查看 ~/.paseo/config.json 片段</summary>
+        <pre id="json-cfg"></pre>
+      </details>
+      <p class="hint">
+        提示：新版 Paseo CLI 已将中继配置移至 <code>daemon.relay</code> 下，且 <code>:443</code> 端口需显式开启 <code>useTls</code> 与 <code>publicUseTls</code>。
+      </p>
+    </div>
+
+    <footer>Paseo Self-Hosted Relay · Powered by LazyCat MicroServer</footer>
+  </main>
+
+  <script>
+    const endpoint = location.host + ":443";
+    document.getElementById("ep").textContent = endpoint;
+
+    const cliText = [
+      "paseo daemon config set daemon.relay.enabled true",
+      "paseo daemon config set daemon.relay.endpoint " + endpoint,
+      "paseo daemon config set daemon.relay.useTls true",
+      "paseo daemon config set daemon.relay.publicUseTls true",
+      "paseo daemon restart"
+    ].join("\n");
+    document.getElementById("cli-cmds").textContent = cliText;
+
+    const jsonText = JSON.stringify({
+      version: 1,
+      daemon: {
+        relay: {
+          enabled: true,
+          endpoint: endpoint,
+          useTls: true,
+          publicUseTls: true
+        }
+      }
+    }, null, 2);
+    document.getElementById("json-cfg").textContent = jsonText;
+
+    function copyText(text, btn, defaultLabel) {
+      const done = () => {
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      done();
+    }
+
+    document.getElementById("ep-btn").addEventListener("click", (e) => {
+      copyText(endpoint, e.currentTarget, "复制地址");
+    });
+    document.getElementById("cmd-btn").addEventListener("click", (e) => {
+      copyText(cliText, e.currentTarget, "复制命令");
+    });
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/relay/api/status", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const sessions = data?.relay?.activeSessions ?? 0;
+        const sockets = data?.relay?.activeSockets ?? 0;
+        document.getElementById("status-text").textContent = "中继服务运行中";
+        document.getElementById("stats-text").textContent =
+          "活跃会话：" + sessions + " · 活跃连接：" + sockets;
+        if (data?.version) {
+          document.getElementById("version-text").textContent = "v" + data.version;
+        }
+      } catch {
+        document.getElementById("status-text").textContent = "状态读取失败";
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 10000);
+  </script>
+</body>
+</html>

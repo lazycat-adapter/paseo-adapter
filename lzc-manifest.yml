@@ -1,39 +1,127 @@
+usage: '打开「Paseo 工作台」即可使用完整 AI 编程智能体工作台；打开「中继服务配置」（/relay）可查看并复制本机自托管中继地址（{{ .S.AppDomain }}:443）及新版 @getpaseo/cli 配置命令。
+
+  微服内置 Daemon 已默认启用本机中继，扫码配对无需依赖海外官方中继。Paseo 状态与 Agent 凭据保存在 /lzcapp/var/home，代码工作区保存在 /lzcapp/var/workspace。官方基础镜像默认未预装 Claude
+  Code、Codex、OpenCode 等第三方 Agent CLI，可按需在容器或工作区中安装使用。'
 application:
-  subdomain: paseo-relay
+  subdomain: paseo
+  background_task: true
   public_path:
-    - /
+  - /ws
+  - /health
+  - /relay
+  - /relay/api/status
   health_check:
-    test_url: http://relay:8080/health
+    test_url: http://web:6768/health
     start_period: 120s
-  routes:
-    - /=file:///lzcapp/pkg/content
+  entries:
+  - id: workbench
+    title: Paseo 工作台
+    path: /
+  - id: relay
+    title: 中继服务配置
+    path: /relay
   upstreams:
-    - location: /ws
-      backend: http://relay:8080
-      disable_trim_location: true
-    - location: /health
-      backend: http://relay:8080
-      disable_trim_location: true
+  - location: /
+    backend: http://web:6768
+    disable_trim_location: true
+    use_backend_host: false
+  injects:
+  - auth_required: true
+    do:
+    - src: "const bridgePrefix = \"/__lazycat_file_bridge\";\nconst requestHost = String(ctx.request.host || \"\")\n  .split(\"\
+        :\")[0]\n  .toLowerCase();\nconst firstDot = requestHost.indexOf(\".\");\nconst method = String(ctx.request.method\
+        \ || \"\").toUpperCase();\n\nif (\n  firstDot <= 0 ||\n  !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.){2,}heiyu\\.space$/.test(requestHost)\
+        \ ||\n  ![\"GET\", \"HEAD\", \"PUT\"].includes(method)\n) {\n  ctx.response.send(\n    [\"GET\", \"HEAD\", \"PUT\"\
+        ].includes(method) ? 400 : 405,\n    \"Invalid LazyCat file bridge request\",\n  );\n  return;\n}\n\nconst boxDomain\
+        \ = requestHost.slice(firstDot + 1);\nconst fileOrigin = \"https://file.\" + boxDomain;\n// Restrict the derived target\
+        \ even when a proxy passes an encoded path.\nconst requestPath = String(ctx.request.path || \"\");\nconst suffix =\
+        \ requestPath.slice(bridgePrefix.length);\nif (!requestPath.startsWith(bridgePrefix + \"/\") || suffix.includes(\"\
+        //\")) {\n  ctx.response.send(400, \"Invalid file path\");\n  return;\n}\nfor (const part of suffix.split(\"/\"))\
+        \ {\n  let decoded;\n  try { decoded = decodeURIComponent(part); }\n  catch { ctx.response.send(400, \"Invalid file\
+        \ path\"); return; }\n  if (decoded === \".\" || decoded === \"..\" || /[\\/\\\\?#\\x00-\\x1f\\x7f]|%[0-9a-f]{2}/i.test(decoded))\
+        \ {\n    ctx.response.send(400, \"Invalid file path\");\n    return;\n  }\n}\nconst targetPath = \"/files/home\" +\
+        \ suffix;\n\nctx.headers.del(\"Origin\");\nctx.headers.del(\"Referer\");\nctx.proxy.to(fileOrigin, {\n  path: targetPath,\n\
+        \  query: ctx.request.raw_query,\n  use_target_host: true,\n  timeout_ms: 120000,\n  on_fail: \"error\",\n});\n"
+    id: lazycat-file-bridge
+    'on': request
+    when:
+    - /__lazycat_file_bridge/*
+  - auth_required: true
+    do:
+    - src: "const __lzcChooserCspRelax = true;\nconst cspHeader =\n  ctx.headers.get(\"Content-Security-Policy\") ||\n  ctx.headers.get(\"\
+        content-security-policy\");\nif (!cspHeader) {\n  return;\n}\n\nconst requestHost = String(ctx.request?.host || \"\
+        \")\n  .split(\":\")[0]\n  .toLowerCase();\nconst firstDot = requestHost.indexOf(\".\");\nif (\n  firstDot <= 0 ||\n\
+        \  !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.){2,}heiyu\\.space$/.test(requestHost)\n) {\n  return;\n}\n\nconst fileOrigin\
+        \ = \"https://file.\" + requestHost.slice(firstDot + 1);\nconst rawDirectives = String(cspHeader)\n  .split(\";\"\
+        )\n  .map((part) => part.trim())\n  .filter(Boolean);\nif (rawDirectives.length === 0) {\n  return;\n}\n\nconst appendSource\
+        \ = (tokens, origin) => {\n  const lowerTokens = tokens.map((t) => t.toLowerCase());\n  if (lowerTokens.includes(\"\
+        *\") || lowerTokens.includes(origin)) {\n    return { tokens, changed: false };\n  }\n  const next = tokens.filter((t)\
+        \ => t.toLowerCase() !== \"'none'\");\n  next.push(origin);\n  return { tokens: next, changed: true };\n};\n\nlet\
+        \ hasFrameSrc = false;\nlet hasChildSrc = false;\nlet defaultSrcTokens = null;\nlet changed = false;\n\nconst nextDirectives\
+        \ = rawDirectives.map((dir) => {\n  const parts = dir.split(/\\s+/).filter(Boolean);\n  const name = (parts[0] ||\
+        \ \"\").toLowerCase();\n  const vals = parts.slice(1);\n  if (name === \"frame-src\") {\n    hasFrameSrc = true;\n\
+        \    const res = appendSource(vals, fileOrigin);\n    if (res.changed) {\n      changed = true;\n      return \"frame-src\
+        \ \" + res.tokens.join(\" \");\n    }\n    return dir;\n  }\n  if (name === \"child-src\") {\n    hasChildSrc = true;\n\
+        \    const res = appendSource(vals, fileOrigin);\n    if (res.changed) {\n      changed = true;\n      return \"child-src\
+        \ \" + res.tokens.join(\" \");\n    }\n    return dir;\n  }\n  if (name === \"default-src\") {\n    defaultSrcTokens\
+        \ = vals;\n  }\n  return dir;\n});\n\nif (!hasFrameSrc && !hasChildSrc && defaultSrcTokens !== null) {\n  const res\
+        \ = appendSource(defaultSrcTokens, fileOrigin);\n  if (res.changed) {\n    nextDirectives.push(\"frame-src \" + res.tokens.join(\"\
+        \ \"));\n    changed = true;\n  }\n}\n\nif (changed) {\n  ctx.headers.set(\"Content-Security-Policy\", nextDirectives.join(\"\
+        ; \"));\n}\n"
+    id: open-save-chooser-csp-relax
+    'on': response
+    when:
+    - /*
+  - auth_required: true
+    do:
+    - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+    id: open-save-chooser
+    'on': browser
+    when:
+    - /*
+    unless:
+    - /relay
+    - /relay/*
+  - auth_required: true
+    do:
+    - src: "(() => {\n  if (typeof window === \"undefined\" || typeof document === \"undefined\") return;\n  if (window.__lzcChooserModalIsolation)\
+        \ return;\n  window.__lzcChooserModalIsolation = true;\n\n  const isChooserHost = (node) =>\n    Boolean(\n      node\
+        \ &&\n      node.nodeType === 1 &&\n      node.style?.zIndex === \"2147483647\" &&\n      node.shadowRoot?.querySelector(\"\
+        .overlay > .dialog[role='dialog'][aria-modal='true'] > .picker\"),\n    );\n\n  const isFromChooser = (node) =>\n\
+        \    isChooserHost(node) ||\n    Boolean(node && typeof node.getRootNode === \"function\" && isChooserHost(node.getRootNode()?.host));\n\
+        \n  const getOpenChooserHost = () => {\n    const children = document.documentElement?.children;\n    if (!children)\
+        \ return null;\n    for (let i = children.length - 1; i >= 0; i -= 1) {\n      if (isChooserHost(children[i])) return\
+        \ children[i];\n    }\n    return null;\n  };\n\n  const root = document.documentElement;\n  if (root) {\n    for\
+        \ (const type of [\n      \"pointerdown\",\n      \"pointerup\",\n      \"mousedown\",\n      \"mouseup\",\n     \
+        \ \"touchstart\",\n      \"touchend\",\n      \"click\",\n      \"focusin\",\n      \"focusout\",\n      \"contextmenu\"\
+        ,\n    ]) {\n      root.addEventListener(type, (event) => {\n        if (isFromChooser(event.target)) {\n        \
+        \  event.stopPropagation();\n        }\n      });\n    }\n  }\n\n  window.addEventListener(\n    \"focusout\",\n \
+        \   (event) => {\n      if (isFromChooser(event.relatedTarget) || isFromChooser(event.target)) {\n        event.stopImmediatePropagation();\n\
+        \      }\n    },\n    true,\n  );\n\n  window.addEventListener(\n    \"keydown\",\n    (event) => {\n      if (event.key\
+        \ !== \"Escape\") return;\n      const host = getOpenChooserHost();\n      if (!host) return;\n      event.preventDefault();\n\
+        \      event.stopImmediatePropagation();\n      host.shadowRoot?.querySelector(\".close\")?.click();\n    },\n   \
+        \ true,\n  );\n})();\n"
+    id: open-save-chooser-modal-guard
+    'on': browser
+    when:
+    - /*
+    unless:
+    - /relay
+    - /relay/*
 services:
-  relay:
-    # upstream: ghcr.io/lazycat-adapter/paseo-adapter:1.22.3-74ada6aaa764@sha256:19b59b27636d972ccd538ba63c2cbba925bedaa3fffe0d046d6723281e4f7fed
-    image: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:c2d8077792321b1f
-    environment:
-      - DATABASE_URL=postgres://relay:{{ stable_secret "root_password" }}@postgres:5432/relay
-      - PORT=8080
-    depends_on:
-      - postgres
-  postgres:
-    image: registry.lazycat.cloud/colm_dev/pgvector/pgvector:ae047b0262451609
-    environment:
-      - POSTGRES_USER=relay
-      - POSTGRES_PASSWORD={{ stable_secret "root_password" }}
-      - POSTGRES_DB=relay
+  web:
+    image: registry.lazycat.cloud/placeholder/paseo:latest
+    user: 0:0
     binds:
-      - /lzcapp/var/pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    - /lzcapp/var/home:/home/paseo
+    - /lzcapp/var/workspace:/workspace
+    environment:
+    - PASEO_PUBLIC_DOMAIN={{ .S.AppDomain }}
+    - PASEO_APP_BASE_URL=https://{{ .S.AppDomain }}
+    - PASEO_CORS_ORIGINS=https://{{ .S.AppDomain }},https://app.paseo.sh
+    - PASEO_HOSTNAMES={{ .S.AppDomain }},127.0.0.1,localhost,web
+    - PASEO_LISTEN=127.0.0.1:6767
+    - PASEO_TRUSTED_PROXIES=true
+    - PASEO_WEB_UI_ENABLED=true
+    - GATEWAY_PORT=6768
+    - TZ=Asia/Shanghai

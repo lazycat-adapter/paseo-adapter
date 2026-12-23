@@ -3,7 +3,7 @@ build:
         command: |-
             set -eu
             if [ -d image ]; then rm -rf "$LAZYCAT_SOURCE_DIR/.cloner-image" && mkdir -p "$LAZYCAT_SOURCE_DIR/.cloner-image" && cp -R image/. "$LAZYCAT_SOURCE_DIR/.cloner-image/"; fi
-            docker buildx build --platform "$LAZYCAT_TARGET_PLATFORM" --provenance=false --sbom=false --label "org.opencontainers.image.revision=${LAZYCAT_SOURCE_REVISION}" --label "org.opencontainers.image.source=https://github.com/lazycat-adapter/paseo-adapter" --tag "$LAZYCAT_OUTPUT_IMAGE" --push -f "$LAZYCAT_SOURCE_DIR/.cloner-image/Dockerfile" "$LAZYCAT_SOURCE_DIR"
+            docker buildx build --platform "$LAZYCAT_TARGET_PLATFORM" --provenance=false --sbom=false --build-arg "SOURCE_VERSION=${LAZYCAT_SOURCE_VERSION}" --label "org.opencontainers.image.revision=${LAZYCAT_SOURCE_REVISION}" --label "org.opencontainers.image.source=https://github.com/lazycat-adapter/paseo-adapter" --tag "$LAZYCAT_OUTPUT_IMAGE" --push -f "$LAZYCAT_SOURCE_DIR/.cloner-image/Dockerfile" "$LAZYCAT_SOURCE_DIR"
         mode: command
         output_image: ghcr.io/lazycat-adapter/paseo-adapter:{version}-{fingerprint}
     run_buildscript: false
@@ -15,8 +15,8 @@ changelog:
 images:
     - delivery:
         mode: lazycat
-      id: relay
-      service: relay
+      id: web
+      service: web
       target: service
 project:
     build_config: lzc-build.yml
@@ -29,7 +29,6 @@ source:
     select:
         channel: stable
         exclude_regex: (?i)(alpha|beta|rc|dev|preview|canary|nightly)
-        major_offset: 1
         strategy: semver-tag
         tag_regex: ^v?[0-9]+[.][0-9]+[.][0-9]+$
     url: https://github.com/getpaseo/paseo
@@ -37,10 +36,23 @@ state:
     file: .lazycat-action.lock.yml
 stores:
     official:
+        application:
+            brief: 开源 AI 编程智能体工作台，内置自托管中继服务器。
+            description: Paseo 是开源的 AI 编程智能体工作台，支持统一管理 Claude Code、Codex、OpenCode、Pi 等多种编码 Agent 的会话与代码工作区。本应用在完整 Paseo Web 工作台与 Daemon 之外，还内置了兼容上游协议的自托管 WebSocket 中继服务器（/relay 页面可一键复制中继地址及新版 CLI 配置命令）：微服内置工作台默认使用本机中继进行手机扫码配对，外部电脑也能接入该中继以替代较慢的官方海外中继。数据保存在 /lzcapp/var/home 与 /lzcapp/var/workspace；官方基础镜像默认未预装第三方 Agent CLI，可按需在容器内安装或挂载。
+            keywords: Paseo,AI编程,Coding Agent,Claude Code,Codex,中继服务器,自托管
+            language: zh
+            name: Paseo
+            screenshot_pc_files:
+                - screenshots/pc-1.png
+                - screenshots/pc-2.png
+            source: https://github.com/getpaseo/paseo
+            source_author: getpaseo
+            support_mobile: false
+            support_pc: true
         changelog_locales:
             - en
         continue_if_newer_version: true
-        create_if_missing: false
+        create_if_missing: true
         enabled: true
         retry:
             enabled: true

@@ -1,18 +1,18 @@
-package: cloud.lazycat.app.paseo-relay
-version: 1.22.3
-name: Paseo Relay
-description: 懒猫微服专用 Paseo WebSocket 中继服务器
+package: peter.lazycat.app.paseo
+version: 0.22.3
+name: Paseo
+description: 开源 AI 编程智能体工作台，内置低延迟自托管中继服务器。
 author: getpaseo
 homepage: https://github.com/getpaseo/paseo
-license: https://github.com/getpaseo/paseo/blob/main/LICENSE
+license: Apache-2.0
 min_os_version: 1.5.0
 permissions:
   required:
     - net.internet
 locales:
-  en-US:
-    name: Paseo Relay
-    description: Self-hosted Paseo WebSocket relay server
   zh-CN:
-    name: Paseo Relay
-    description: 懒猫微服专用 Paseo WebSocket 中继服务器
+    name: Paseo
+    description: 开源 AI 编程智能体工作台，内置低延迟自托管中继服务器。
+  en-US:
+    name: Paseo
+    description: Open-source AI coding agent workbench with built-in self-hosted relay server.

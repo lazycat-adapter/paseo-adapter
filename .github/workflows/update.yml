@@ -12,6 +12,7 @@ on:
       - icon.png
       - content/**
       - image/**
+      - screenshots/**
       - scripts/**
       - tests/**
   schedule:
