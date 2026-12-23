@@ -1,5 +1,5 @@
 package: peter.lazycat.app.paseo
-version: 0.22.3
+version: 0.22.4
 name: Paseo
 description: 开源 AI 编程智能体工作台，内置低延迟自托管中继服务器。
 author: getpaseo
