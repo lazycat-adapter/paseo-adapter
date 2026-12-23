@@ -61,8 +61,8 @@ application:
         - /relay/*
 services:
   web:
-    # upstream: ghcr.io/lazycat-adapter/paseo-adapter:0.22.4-a3d9e9bbdf84@sha256:e12a79d43dc58cf90bb1cbd01162dd40baf7c62f739c55f264710a5dab78aade
-    image: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:5ae31795d031958f
+    # upstream: ghcr.io/lazycat-adapter/paseo-adapter:0.22.5-782c98034773@sha256:a1cacb98305ad32f9bf0a11f6bceb8e5cb992c11244f0677f45b88e92180ff8e
+    image: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:eb520e4693c9b632
     user: 0:0
     binds:
       - /lzcapp/var/home:/home/paseo

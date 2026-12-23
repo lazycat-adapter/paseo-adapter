@@ -5,19 +5,19 @@ source:
     ref: refs/tags/v0.22.4
     revision: c0accf5796c054f3c5a7efb20db2e85ea9af049e
     tag: v0.22.4
-fingerprint: sha256:a3d9e9bbdf84c98f3cff338649f2006c958c14940a239c5e8e538899b9f57bd2
-status: submitted
+fingerprint: sha256:782c980347732c3ec678976ed9bf0740a077fa3ab8a3f0bf46fda54e83436667
+status: packaged
 images:
     - id: web
-      source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.22.4-a3d9e9bbdf84@sha256:e12a79d43dc58cf90bb1cbd01162dd40baf7c62f739c55f264710a5dab78aade
-      source_digest: sha256:e12a79d43dc58cf90bb1cbd01162dd40baf7c62f739c55f264710a5dab78aade
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:5ae31795d031958f
+      source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.22.5-782c98034773@sha256:a1cacb98305ad32f9bf0a11f6bceb8e5cb992c11244f0677f45b88e92180ff8e
+      source_digest: sha256:a1cacb98305ad32f9bf0a11f6bceb8e5cb992c11244f0677f45b88e92180ff8e
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:eb520e4693c9b632
 application:
     package: peter.lazycat.app.paseo
-    version: 0.22.4
-    lpk_sha256: 5aa7fda5f59785e3d8ed8d8344c9d55ee91b6e7616bc170e12cf758e8945b7b2
+    version: 0.22.5
+    lpk_sha256: c9da317818d95b30ca2703dc4aa22d347d5d2cda75d46ccde6ab1340bf355def
     changelog: |-
-        Upstream 0.22.4
+        Upstream 0.22.5
         ## 0.22.4 - 2026-12-22
 
         ### Added
@@ -68,7 +68,7 @@ application:
         - Fixed `paseo stop` and `paseo delete` accepting conflicting combinations of ID, `--cwd`, and `--all` instead of failing with `INVALID_OPTIONS` ([#14102](https://github.com/getpaseo/paseo/pull/14102) by @KiritoXDone)
         - Fixed local `paseo schedule create` and `update` storing relative `--cwd` paths without resolving them from the caller's working directory ([#13987](https://github.com/getpaseo/paseo/pull/13987) by @KiritoXDone)
         - Fixed local `paseo terminal create` and `ls` rejecting relative `--cwd` paths instead of resolving them from the caller's working directory ([#14096](https://github.com/getpaseo/paseo/pull/14096) by @KiritoXDone)
-packaged_at: 2026-12-23T02:25:30.281165459Z
+packaged_at: 2026-12-23T02:47:44.436490602Z
 reviews:
     - id: 25979
       source:
