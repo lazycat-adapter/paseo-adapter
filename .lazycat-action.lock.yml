@@ -6,7 +6,7 @@ source:
     revision: fc41231441ead66050e0158499a823b1e9ffa8d0
     tag: v0.23.0
 fingerprint: sha256:570508bf1f0cba97fa43fd6afb80176455aadf5b15c6db2654b63d564e33292c
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.23.0-570508bf1f0c@sha256:6ebddbc690da384c858d6b246cfd561e94371cf468eb2cd14d0b5451334ada02
@@ -106,3 +106,17 @@ reviews:
       created_at: 2026-12-23T02:48:12.515Z
       submitted_at: 2026-12-23T02:48:12.666190459Z
       checked_at: 2026-12-24T10:34:04.185667085Z
+    - id: 26750
+      source:
+        kind: git
+        version: 0.23.0
+        ref: refs/tags/v0.23.0
+        revision: fc41231441ead66050e0158499a823b1e9ffa8d0
+        tag: v0.23.0
+      fingerprint: sha256:570508bf1f0cba97fa43fd6afb80176455aadf5b15c6db2654b63d564e33292c
+      application_version: 0.23.0
+      lpk_sha256: 7002cdd4d951a580e1f9a2117fefeac10fdcbda043807c909dcbf1dc1ca36d1c
+      status: waiting
+      created_at: 2026-12-29T11:16:10.632Z
+      submitted_at: 2026-12-29T11:16:10.746521097Z
+      checked_at: 2026-12-29T11:16:10.746521648Z
