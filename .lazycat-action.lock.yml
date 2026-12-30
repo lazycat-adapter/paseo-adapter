@@ -1,82 +1,35 @@
 version: 2
 source:
     kind: git
-    version: 0.23.0
-    ref: refs/tags/v0.23.0
-    revision: fc41231441ead66050e0158499a823b1e9ffa8d0
-    tag: v0.23.0
-fingerprint: sha256:570508bf1f0cba97fa43fd6afb80176455aadf5b15c6db2654b63d564e33292c
-status: submitted
+    version: 0.23.2
+    ref: refs/tags/v0.23.2
+    revision: c5fe6c9d1b3555a069217630cb24a47bd1f29877
+    tag: v0.23.2
+fingerprint: sha256:d59d9ca846d576bb3f7cc4858b391cde30990e671efa2d84c6795f714cb3f2ca
+status: packaged
 images:
     - id: web
-      source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.23.0-570508bf1f0c@sha256:6ebddbc690da384c858d6b246cfd561e94371cf468eb2cd14d0b5451334ada02
-      source_digest: sha256:6ebddbc690da384c858d6b246cfd561e94371cf468eb2cd14d0b5451334ada02
-      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:3e59fd93883ceb15
+      source_ref: ghcr.io/lazycat-adapter/paseo-adapter:0.23.2-d59d9ca846d5@sha256:afe5fe835122498f0249ce4407e1831334d4525e0faf28be021132095317a7af
+      source_digest: sha256:afe5fe835122498f0249ce4407e1831334d4525e0faf28be021132095317a7af
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/paseo-adapter:3de19d9abe349352
 application:
     package: peter.lazycat.app.paseo
-    version: 0.23.0
-    lpk_sha256: 7002cdd4d951a580e1f9a2117fefeac10fdcbda043807c909dcbf1dc1ca36d1c
+    version: 0.23.2
+    lpk_sha256: 029b0dc09fab7a7108a9347ee8cdf081823e807832c98445c2d8e92dce20e131
     changelog: |-
-        Upstream 0.23.0
-        ## 0.23.0 - 2026-12-28
+        Upstream 0.23.2
+        ## 0.23.2 - 2026-12-30
+
+        ### Fixed
+
+        - Fixed the daemon failing to start after a clean `pnpm` install by declaring `@noble/curves` directly in `@getpaseo/server` ([#15563](https://github.com/getpaseo/paseo/pull/15563) by @nathanmcnulty)
 
         > **Try the native desktop app (GPUI)**
         >
         > An experimental native Paseo desktop app running on GPUI instead of Electron is now available for macOS (Apple Silicon) and Linux. [Download the latest Nightly](https://paseo.sh/download#native) and send feedback on [Discord](https://discord.gg/jz8T2uahpH) or [GitHub](https://github.com/getpaseo/paseo/issues).
         >
         > The standard Electron desktop app continues to work as normal.
-
-        - **Multiplayer hosts (Experimental):** Share a daemon with your team via invite links, owner and collaborator roles, avatars, and named prompts so everyone sees who asked what. ([#13803](https://github.com/getpaseo/paseo/pull/13803), [#13998](https://github.com/getpaseo/paseo/pull/13998), [#14006](https://github.com/getpaseo/paseo/pull/14006), [#14009](https://github.com/getpaseo/paseo/pull/14009), [#14023](https://github.com/getpaseo/paseo/pull/14023), [#14039](https://github.com/getpaseo/paseo/pull/14039), [#14152](https://github.com/getpaseo/paseo/pull/14152), [#14164](https://github.com/getpaseo/paseo/pull/14164), [#14433](https://github.com/getpaseo/paseo/pull/14433), [#14562](https://github.com/getpaseo/paseo/pull/14562), [#14607](https://github.com/getpaseo/paseo/pull/14607), [#14807](https://github.com/getpaseo/paseo/pull/14807), [#14818](https://github.com/getpaseo/paseo/pull/14818), [#14926](https://github.com/getpaseo/paseo/pull/14926), [#15121](https://github.com/getpaseo/paseo/pull/15121))
-        - **Multiple accounts per provider:** Run work and personal Claude or Codex accounts side by side on one host with separate usage cards, custom environments, and drag-to-reorder priority. ([#13418](https://github.com/getpaseo/paseo/pull/13418), [#14017](https://github.com/getpaseo/paseo/pull/14017), [#14033](https://github.com/getpaseo/paseo/pull/14033), [#14474](https://github.com/getpaseo/paseo/pull/14474), [#14496](https://github.com/getpaseo/paseo/pull/14496), [#14531](https://github.com/getpaseo/paseo/pull/14531), [#14592](https://github.com/getpaseo/paseo/pull/14592), [#14621](https://github.com/getpaseo/paseo/pull/14621), [#14625](https://github.com/getpaseo/paseo/pull/14625), [#14768](https://github.com/getpaseo/paseo/pull/14768), [#14898](https://github.com/getpaseo/paseo/pull/14898), [#14914](https://github.com/getpaseo/paseo/pull/14914), [#14924](https://github.com/getpaseo/paseo/pull/14924), [#14943](https://github.com/getpaseo/paseo/pull/14943), [#15093](https://github.com/getpaseo/paseo/pull/15093))
-        - **SQLite daemon and instant large chats:** Daemon state now lives in SQLite for faster startup and search, and paged timelines open massive chats in milliseconds without stalling mobile or daemon memory. ([#14442](https://github.com/getpaseo/paseo/pull/14442), [#14467](https://github.com/getpaseo/paseo/pull/14467), [#14477](https://github.com/getpaseo/paseo/pull/14477), [#14486](https://github.com/getpaseo/paseo/pull/14486), [#14520](https://github.com/getpaseo/paseo/pull/14520), [#14707](https://github.com/getpaseo/paseo/pull/14707), [#14970](https://github.com/getpaseo/paseo/pull/14970), [#15066](https://github.com/getpaseo/paseo/pull/15066), [#15081](https://github.com/getpaseo/paseo/pull/15081) by @terayang, @Kh05ifr4nD)
-        - **Instant terminals on `libghostty-vt`:** Terminals now run on `libghostty-vt`, open immediately while buffering early keystrokes during shell boot, and stay mounted across brief disconnects. ([#14052](https://github.com/getpaseo/paseo/pull/14052), [#14078](https://github.com/getpaseo/paseo/pull/14078), [#14981](https://github.com/getpaseo/paseo/pull/14981), [#14997](https://github.com/getpaseo/paseo/pull/14997), [#15044](https://github.com/getpaseo/paseo/pull/15044))
-        - **Expanded Git actions and logs:** Run Fetch, Sync, Pull (Rebase), Force Push, and Commit & Push directly from Paseo, with multi-remote background fetch and full Git logs on errors. ([#15299](https://github.com/getpaseo/paseo/pull/15299), [#15309](https://github.com/getpaseo/paseo/pull/15309), [#15317](https://github.com/getpaseo/paseo/pull/15317) by @KiritoXDone)
-        - **Live Relay controls and custom relays:** Toggle Relay on or off with live connection status, and point any host at a self-hosted relay from the app or CLI. ([#15199](https://github.com/getpaseo/paseo/pull/15199), [#15210](https://github.com/getpaseo/paseo/pull/15210), [#15226](https://github.com/getpaseo/paseo/pull/15226), [#15256](https://github.com/getpaseo/paseo/pull/15256))
-        - **Reliable offline-first dictation:** Dictation records locally so you can start offline, switch chats while it transcribes, auto-mute desktop audio while speaking, and save failed recordings as `.wav`. ([#13376](https://github.com/getpaseo/paseo/pull/13376), [#14989](https://github.com/getpaseo/paseo/pull/14989), [#14999](https://github.com/getpaseo/paseo/pull/14999), [#15035](https://github.com/getpaseo/paseo/pull/15035), [#15092](https://github.com/getpaseo/paseo/pull/15092), [#15106](https://github.com/getpaseo/paseo/pull/15106), [#15171](https://github.com/getpaseo/paseo/pull/15171) by @tomgrin10)
-        - **Rich-text composer pills:** Insert `@` files, skills, and commands as tinted inline pills in the web and desktop composer and sent prompts. ([#13971](https://github.com/getpaseo/paseo/pull/13971), [#13976](https://github.com/getpaseo/paseo/pull/13976), [#14716](https://github.com/getpaseo/paseo/pull/14716), [#14809](https://github.com/getpaseo/paseo/pull/14809))
-        - **Faster syntax highlighting everywhere:** Code blocks and diffs now highlight 190 languages on a faster WASM engine on desktop and web, and render natively on iOS and Android. ([#14082](https://github.com/getpaseo/paseo/pull/14082), [#14093](https://github.com/getpaseo/paseo/pull/14093))
-        - **Smoother mobile and iOS Liquid Glass:** Workspace switches, diff scrolling, and reconnects stay fluid without blank flashes, while iOS adds native SF Symbols, Liquid Glass pills, and folded iPhone Duo layouts. ([#14314](https://github.com/getpaseo/paseo/pull/14314), [#14337](https://github.com/getpaseo/paseo/pull/14337), [#15001](https://github.com/getpaseo/paseo/pull/15001), [#15016](https://github.com/getpaseo/paseo/pull/15016), [#15030](https://github.com/getpaseo/paseo/pull/15030), [#15052](https://github.com/getpaseo/paseo/pull/15052), [#15196](https://github.com/getpaseo/paseo/pull/15196), [#15308](https://github.com/getpaseo/paseo/pull/15308) by @As-ra-i)
-        - **One Plugins screen across all hosts:** Install, update, and configure plugins across every connected host from one screen, plus new SDK hooks for custom code-block renderers and inline Markdown matchers. ([#14610](https://github.com/getpaseo/paseo/pull/14610), [#14826](https://github.com/getpaseo/paseo/pull/14826), [#14834](https://github.com/getpaseo/paseo/pull/14834), [#14844](https://github.com/getpaseo/paseo/pull/14844), [#14870](https://github.com/getpaseo/paseo/pull/14870), [#14891](https://github.com/getpaseo/paseo/pull/14891), [#14900](https://github.com/getpaseo/paseo/pull/14900))
-
-        <details>
-        <summary>All changes</summary>
-
-        ### Breaking
-
-        - Retired official `api.openai.com` text-to-speech (`tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) and moved official OpenAI speech-to-text to `gpt-transcribe`; Voice mode **Speaking** now requires an **OpenAI-compatible** Base URL ([#15037](https://github.com/getpaseo/paseo/pull/15037), [#15050](https://github.com/getpaseo/paseo/pull/15050), [#15074](https://github.com/getpaseo/paseo/pull/15074))
-        - Stopped custom speech endpoints from inheriting host `OPENAI_*` environment variables ([#15037](https://github.com/getpaseo/paseo/pull/15037))
-        - Removed the `@xterm/headless` terminal fallback and `PASEO_TERMINAL_VT_ENGINE=xterm` override now that `libghostty-vt` is the sole engine ([#15098](https://github.com/getpaseo/paseo/pull/15098))
-
-        ### Security
-
-        - Scoped mobile push notifications per account so shared hosts only notify people with access to that agent (open Paseo once after upgrading a shared or protected host to resume push) ([#15298](https://github.com/getpaseo/paseo/pull/15298))
-        - Required fresh device approval whenever a host serves modified plugin app code ([#14819](https://github.com/getpaseo/paseo/pull/14819), [#14822](https://github.com/getpaseo/paseo/pull/14822), [#14833](https://github.com/getpaseo/paseo/pull/14833))
-        - Required `daemon.manage` by default for plugin RPCs and subscriptions on protected hosts, with caller-scoped access and audit hooks ([#14203](https://github.com/getpaseo/paseo/pull/14203), [#15241](https://github.com/getpaseo/paseo/pull/15241))
-        - Added pluggable access authenticators, admission hooks, and daemon-enforced per-session workspace scoping ([#14224](https://github.com/getpaseo/paseo/pull/14224), [#14231](https://github.com/getpaseo/paseo/pull/14231))
-        - Enforced expiration on saved device sign-ins ([#15306](https://github.com/getpaseo/paseo/pull/15306))
-        - Blocked scoped sessions from reading usage for agents outside their scope ([#14930](https://github.com/getpaseo/paseo/pull/14930))
-        - Stopped repeated wrong-password attempts from locking out valid devices on the same host ([#15083](https://github.com/getpaseo/paseo/pull/15083))
-
-        ### Added
-
-        - Added taking photos directly from the composer attachment menu on iOS and Android ([#10005](https://github.com/getpaseo/paseo/pull/10005) by @teolzr)
-        - Added saving failed dictation recordings as `.wav` files ([#13376](https://github.com/getpaseo/paseo/pull/13376) by @tomgrin10)
-        - Added automatic desktop audio muting while dictating on macOS and Linux ([#14989](https://github.com/getpaseo/paseo/pull/14989), [#14999](https://github.com/getpaseo/paseo/pull/14999), [#15058](https://github.com/getpaseo/paseo/pull/15058), [#15190](https://github.com/getpaseo/paseo/pull/15190))
-        - Added uploads over 50 MB on direct and Tailscale connections (relay stays capped at 50 MB) ([#14594](https://github.com/getpaseo/paseo/pull/14594))
-        - Added a keyboard shortcut to maximize and restore the focused split pane ([#14585](https://github.com/getpaseo/paseo/pull/14585))
-        - Added custom model and voice ID inputs plus keyless controls for OpenAI-compatible speech endpoints ([#15074](https://github.com/getpaseo/paseo/pull/15074))
-        - Added live Claude Code model and effort-level discovery that updates when the CLI or settings change ([#14430](https://github.com/getpaseo/paseo/pull/14430), [#14456](https://github.com/getpaseo/paseo/pull/14456), [#14488](https://github.com/getpaseo/paseo/pull/14488))
-        - Added Antigravity CLI update checks and in-app `agy update`, and switched usage tracking to `agy usage` ([#15213](https://github.com/getpaseo/paseo/pull/15213), [#15225](https://github.com/getpaseo/paseo/pull/15225))
-        - Added switching a chat's provider without sending a prompt via the SDK and daemon API ([#15200](https://github.com/getpaseo/paseo/pull/15200))
-        - Added an opt-in `daemon.defaultSystemPrompt` setting so agents know they are running in Paseo ([#15320](https://github.com/getpaseo/paseo/pull/15320))
-        - Added a Paseo install guide on the welcome screen ([#14622](https://github.com/getpaseo/paseo/pull/14622))
-        - Added dismissible composer error banners ([#14608](https://github.com/getpaseo/paseo/pull/14608))
-        - Added provider icons and model names to `Create agent` rows ([#14694](https://github.com/getpaseo/paseo/pull/14694), [#14772](https://github.com/getpaseo/paseo/pull/14772))
-        - Added typed outputs for all 23 browser tools and inline `browser_screenshot` images in Pi codemode ([#14163](https://github.com/getpaseo/paseo/pull/14163), [#14180](https://github.com/getpaseo/paseo/pull/14180), [#14192](https://github.com/getpaseo/paseo/pull/14192))
-        - Added OS notifications, dictation, Markdown text selection, split panes, OS file drag-and-drop, clipboard image paste, virtualized diffs, and right-click menus to the experimental GPUI desktop client ([#13990](https://github.com/getpaseo/paseo/pull/13990), [#14051](https://github.com/getpaseo/paseo/pull/14051), [#14055](https://github.com/getpaseo/paseo/pu
-
-        …
-packaged_at: 2026-12-29T11:15:42.150485559Z
+packaged_at: 2026-12-30T10:56:13.255546645Z
 reviews:
     - id: 25979
       source:
@@ -116,7 +69,7 @@ reviews:
       fingerprint: sha256:570508bf1f0cba97fa43fd6afb80176455aadf5b15c6db2654b63d564e33292c
       application_version: 0.23.0
       lpk_sha256: 7002cdd4d951a580e1f9a2117fefeac10fdcbda043807c909dcbf1dc1ca36d1c
-      status: waiting
+      status: approved
       created_at: 2026-12-29T11:16:10.632Z
       submitted_at: 2026-12-29T11:16:10.746521097Z
-      checked_at: 2026-12-29T11:16:10.746521648Z
+      checked_at: 2026-12-30T10:53:41.234979636Z
