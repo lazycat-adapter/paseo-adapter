@@ -53,7 +53,7 @@ stores:
         changelog_locales:
             - en
         continue_if_newer_version: true
-        create_if_missing: true
+        create_if_missing: false
         enabled: true
         retry:
             enabled: true
